@@ -6,6 +6,7 @@ Padroniza, converte a API em uma service do back-end
 
 
 # Sem o FeignClient
+````
 @RestController
 public class FreteController {
 
@@ -21,13 +22,26 @@ public class FreteController {
         return response.getBody();
     }
 }
+````
 
 # Com o FeignClient 
-
+``
 ResponseEntity<CalculoFreteResponseDto> freteResponse=calculoFreteClient
 .calcularFrete(pedidoRequest);
-
+``
 # Api externa
 Faker.js cria dados aleatórios
+
 ![img.png](img.png)
 ![img_1.png](img_1.png)
+
+# Agendamento de tarefas(triggers)
+````
+@Scheduled(fixedRate = 3000)//a cada 3 segundos
+@Scheduled(cron = "*/1 * * * *")//a cada 1 minuto
+// https://crontab.guru/
+public void agendamento(){
+    System.out.println("a cada 1 minuto");
+}
+
+````
