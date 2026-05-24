@@ -1,5 +1,6 @@
 package com.example.exemplo_pedidos.controller;
 
+import com.example.exemplo_pedidos.client.CalculoFreteResponseDto;
 import com.example.exemplo_pedidos.dto.PedidoRequest;
 import com.example.exemplo_pedidos.dto.PedidoResponse;
 import com.example.exemplo_pedidos.entity.Pedido;
@@ -46,6 +47,12 @@ public class PedidoController {
               .map(PedidoMapper::toResponse)
               .toList();
         return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/apiexterna")
+    public ResponseEntity<List<CalculoFreteResponseDto>> consultarAPI() {
+        List<CalculoFreteResponseDto> lista = pedidoService.consultarApi();
+        return ResponseEntity.ok(lista);
     }
 
     @DeleteMapping("/{id}")

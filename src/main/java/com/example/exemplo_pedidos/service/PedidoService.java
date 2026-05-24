@@ -9,6 +9,7 @@ import com.example.exemplo_pedidos.exception.ProdutoNaoEncontradoException;
 import com.example.exemplo_pedidos.repository.PedidoRepository;
 import java.util.List;
 
+import feign.FeignException;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -28,24 +29,23 @@ public class PedidoService {
     }
 
     public Pedido criar(Pedido pedido) {
-        //passando o cep do pedido para dto
-        CalculoFreteRequestDto cep=new CalculoFreteRequestDto(pedido.getCep());
+        try {
+            CalculoFreteResponseDto responseDto= calculoFreteClient.calcularFrete(pedido.getCep());
 
-        //inseriu o cep na base de dados
-        //retorna ResponseEntity
-        ResponseEntity<CalculoFreteResponseDto> freteResponse=calculoFreteClient.calcularFrete(cep);
+            pedido.setCep(responseDto.getCep());
+            pedido.setValorFrete(responseDto.getValorFrete());
 
-        //se o frete response não tiver corpo de resposta, retorne erro
-        if(!freteResponse.hasBody()) throw new ResponseStatusException(HttpStatusCode.valueOf(500), "Não foi possível calcular o frete");
+            pedido.setStatus(PedidoStatus.CRIADO);
+            return pedidoRepository.save(pedido);
+        }catch (FeignException fe){
+            throw new RuntimeException("Erro ao calcular frete. Status: " + fe.status());
+        }catch (Exception e){
+            throw new RuntimeException("Erro ao calcular frete. Status: " + e.getMessage());
+        }
+    }
 
-        //pega o cep
-        CalculoFreteResponseDto responseDto = freteResponse.getBody();
-
-        pedido.setCep(responseDto.getCep());
-        pedido.setValorFrete(responseDto.getValorFrete());
-
-        pedido.setStatus(PedidoStatus.CRIADO);
-        return pedidoRepository.save(pedido);
+    public List<CalculoFreteResponseDto> consultarApi() {
+        return calculoFreteClient.listarApi();
     }
 
     public Pedido buscarPorId(Integer id) {
